@@ -1,0 +1,17 @@
+services:
+  relayguard:
+    build: .
+    container_name: relayguard-engine
+    ports:
+      - "4000:4000"
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - DB_PATH=/app/data/relayguard.db
+      - ENABLE_DEMO_SINKS=true
+    volumes:
+      - relayguard_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  relayguard_data:
