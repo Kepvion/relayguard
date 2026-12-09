@@ -249,6 +249,32 @@ export function classifyIp(rawIp: string): IpCheckResult {
     }
   }
 
+  // 6to4 tunneling (2002::/16, RFC 3056) embeds IPv4 in h1:h2
+  if (h0 === 0x2002) {
+    const embedded6to4 = `${(h1 >> 8) & 0xff}.${h1 & 0xff}.${(h2 >> 8) & 0xff}.${h2 & 0xff}`;
+    const v4Check = classifyIpv4(embedded6to4);
+    if (v4Check.blocked) {
+      return {
+        blocked: true,
+        normalizedIp: cleaned,
+        family: 6,
+        category: v4Check.category,
+        reason: `Blocked 6to4-embedded IPv4 target (${cleaned} -> ${embedded6to4}): ${v4Check.reason}`,
+      };
+    }
+  }
+
+  // Teredo tunneling (2001::/32, RFC 4380)
+  if (h0 === 0x2001 && h1 === 0x0000) {
+    return {
+      blocked: true,
+      normalizedIp: cleaned,
+      family: 6,
+      category: 'ipv6_internal',
+      reason: `Blocked Teredo IPv6 tunneling prefix (2001::/32): ${cleaned}`,
+    };
+  }
+
   // fc00::/7 Unique Local IPv6 (fc00..fdff)
   if ((h0 & 0xfe00) === 0xfc00) {
     return {

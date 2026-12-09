@@ -41,6 +41,9 @@ describe('SSRF Guard — IPv4/IPv6 CIDR & bypass detection', () => {
       '::ffff:7f00:1',
       '::ffff:a9fe:a9fe',
       '64:ff9b::10.0.0.1',
+      '2002:7f00:1::',
+      '2002:a9fe:a9fe::',
+      '2001:0000:4136:e378:8000:63bf:3fff:fdd2',
       '2001:db8::1',
     ];
 
